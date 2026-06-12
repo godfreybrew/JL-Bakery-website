@@ -1,0 +1,1859 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JL Bakery — Tasty Experience | Accra, Ghana</title>
+<meta name="description" content="JL Bakery — fresh bread, pastries, cookies and custom cakes off Spintex Road, Accra. Every classic just ₵5.00. Open daily 6AM–10PM.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Playfair+Display:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   JL Bakery — single-file site
+   Pages: home, menu, custom-cakes, order, catering, our-story,
+   visit, blog, contact (switched via #hash routing)
+   ============================================================ */
+
+/* ---------- tokens ---------- */
+:root {
+  --cream:        #FBF6EC;
+  --cream-card:   #FFFDF7;
+  --cream-tint:   #F3E9D7;
+  --cream-glow:   #F7EEDD;
+  --gold:         #C68B3F;
+  --gold-deep:    #B37A33;
+  --gold-light:   #D9A75B;
+  --cocoa:        #402E24;
+  --cocoa-deep:   #2E211A;
+  --cocoa-soft:   #5C443A;
+  --cocoa-muted:  #6B4E3D;
+  --taupe:        #8A7260;
+  --parchment:    #F5E7C8;
+  --parchment-dim:#C9B9A4;
+  --whatsapp:     #25D366;
+  --error:        #B3402E;
+  --line:         rgba(64,46,36,0.10);
+  --line-strong:  rgba(64,46,36,0.18);
+  --font-script:  'Great Vibes', cursive;
+  --font-display: 'Playfair Display', serif;
+  --font-body:    'Nunito', sans-serif;
+}
+
+/* ---------- base ---------- */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: var(--cream); }
+body {
+  font-family: var(--font-body);
+  color: var(--cocoa);
+  min-height: 100vh;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+::selection { background: var(--gold-light); color: var(--cocoa-deep); }
+img { display: block; }
+button { font-family: var(--font-body); cursor: pointer; }
+input, select, textarea { font-family: var(--font-body); }
+
+/* ---------- animations ---------- */
+@keyframes jlSteam {
+  0%   { transform: translateY(0) scaleX(1); opacity: 0; }
+  25%  { opacity: 0.7; }
+  100% { transform: translateY(-22px) scaleX(1.6); opacity: 0; }
+}
+@keyframes jlRise {
+  from { opacity: 0; transform: translateY(26px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes jlDrift {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50%      { transform: translateY(-12px) rotate(3deg); }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; }
+}
+
+/* ---------- background video ---------- */
+.bg-video {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  object-fit: cover; z-index: 0;
+}
+.bg-overlay {
+  position: fixed; inset: 0; z-index: 1; pointer-events: none;
+  background: linear-gradient(180deg, rgba(251,246,236,0.30) 0%, rgba(251,246,236,0.44) 100%);
+}
+
+/* ---------- navigation ---------- */
+.nav { position: fixed; top: 0; left: 0; right: 0; z-index: 90; padding: 14px 24px 0; }
+.nav-bar {
+  max-width: 1280px; margin: 0 auto;
+  display: flex; align-items: center; justify-content: space-between; gap: 16px;
+  background: rgba(251,246,236,0.62);
+  backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 24px rgba(64,46,36,0.10), inset 0 1px 1px rgba(255,255,255,0.5);
+  border-radius: 16px; padding: 8px 18px;
+  transition: background 0.25s ease;
+}
+.nav-bar.is-scrolled { background: rgba(251,246,236,0.97); }
+.nav-brand { display: flex; align-items: center; gap: 10px; text-decoration: none; }
+.nav-brand img { height: 44px; width: auto; }
+.nav-brand span {
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+  color: var(--cocoa); letter-spacing: 0.02em;
+}
+.nav-links { display: flex; align-items: center; gap: 22px; }
+.nav-links a {
+  font-size: 14.5px; font-weight: 700; color: var(--cocoa-soft);
+  text-decoration: none; transition: color 0.2s ease;
+}
+.nav-links a:hover { color: var(--gold); }
+.nav-actions { display: flex; align-items: center; gap: 10px; }
+.nav-order {
+  display: flex; align-items: center; gap: 8px;
+  background: var(--gold); color: var(--cream-card);
+  font-weight: 800; font-size: 14px; padding: 10px 20px; border-radius: 12px;
+  text-decoration: none; box-shadow: 0 4px 14px rgba(198,139,63,0.35);
+  transition: transform 0.2s ease, background 0.2s ease;
+}
+.nav-order:hover { background: var(--gold-deep); transform: translateY(-2px); }
+.nav-cart-badge {
+  background: var(--cocoa); color: var(--parchment); border-radius: 999px;
+  min-width: 20px; height: 20px; display: none; align-items: center; justify-content: center;
+  font-size: 11.5px; padding: 0 6px;
+}
+.nav-cart-badge.has-items { display: inline-flex; }
+.nav-hamburger {
+  display: none; background: rgba(64,46,36,0.06); border: 1px solid rgba(64,46,36,0.12);
+  border-radius: 10px; width: 42px; height: 42px;
+  align-items: center; justify-content: center; color: var(--cocoa);
+}
+
+/* mobile slide-in panel */
+.nav-panel {
+  position: fixed; top: 0; right: 0; bottom: 0; width: 290px; max-width: 85vw;
+  background: var(--cream); box-shadow: -12px 0 40px rgba(64,46,36,0.25);
+  transform: translateX(105%); transition: transform 0.35s cubic-bezier(0.22,1,0.36,1);
+  z-index: 99; display: flex; flex-direction: column; gap: 4px; padding: 24px;
+}
+.nav-panel.is-open { transform: translateX(0); }
+.nav-panel-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+.nav-panel-head img { height: 48px; width: auto; }
+.nav-panel-close { background: none; border: none; color: var(--cocoa); font-size: 26px; line-height: 1; }
+.nav-panel a {
+  font-size: 17px; font-weight: 700; color: var(--cocoa); text-decoration: none;
+  padding: 11px 8px; border-radius: 8px; transition: background 0.2s ease;
+}
+.nav-panel a:hover { background: rgba(198,139,63,0.12); }
+.nav-panel .nav-panel-order {
+  margin-top: auto; text-align: center; background: var(--gold); color: var(--cream-card);
+  font-weight: 800; font-size: 15px; padding: 13px 20px; border-radius: 12px;
+}
+.nav-scrim {
+  position: fixed; inset: 0; background: rgba(64,46,36,0.35); z-index: 95; display: none;
+}
+.nav-scrim.is-open { display: block; }
+
+@media (max-width: 1099px) {
+  .nav-links { display: none; }
+  .nav-hamburger { display: flex; }
+}
+
+/* ---------- pages (hash routing) ---------- */
+.page { display: none; }
+.page.is-active { display: block; }
+
+/* ---------- shared section pieces ---------- */
+.section { position: relative; z-index: 5; }
+.section--paper   { background: rgba(251,246,236,0.96); }
+.section--paper97 { background: rgba(251,246,236,0.97); }
+.section--tint    { background: var(--cream-tint); }
+.section--cocoa   { background: linear-gradient(135deg, #402E24 0%, #2E211A 100%); }
+.wrap     { max-width: 1280px; margin: 0 auto; padding: 0 24px; }
+.wrap-md  { max-width: 1180px; margin: 0 auto; }
+.wrap-sm  { max-width: 1080px; margin: 0 auto; }
+
+.page-hero { position: relative; z-index: 5; padding: 170px 24px 50px; text-align: center; }
+.script-lead {
+  font-family: var(--font-script); font-size: clamp(30px, 4vw, 42px);
+  color: var(--gold-deep); text-shadow: 0 2px 18px rgba(251,246,236,0.95);
+}
+.page-hero h1 {
+  font-family: var(--font-display); font-size: clamp(44px, 6.5vw, 72px); font-weight: 700;
+  color: var(--cocoa-deep); margin: 4px 0 12px; text-shadow: 0 2px 30px rgba(251,246,236,0.9);
+}
+.page-hero p {
+  font-size: 16.5px; font-weight: 700; color: var(--cocoa-soft); margin: 0 auto;
+  text-shadow: 0 1px 12px rgba(251,246,236,0.95);
+}
+
+.bread-divider { text-align: center; }
+
+h2.display {
+  font-family: var(--font-display); font-weight: 700; color: var(--cocoa-deep); margin: 0;
+}
+
+/* ---------- forms ---------- */
+.field {
+  background: var(--cream); border: 1.5px solid var(--line-strong); border-radius: 12px;
+  padding: 13px 16px; font-size: 15px; color: var(--cocoa); outline: none; width: 100%;
+}
+.field:focus-visible { border-color: var(--gold); }
+select.field { padding: 13px 14px; }
+input[type="date"].field { padding: 12px 14px; }
+textarea.field { resize: vertical; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+.form-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 34px; box-shadow: 0 14px 40px rgba(64,46,36,0.12);
+  display: flex; flex-direction: column; gap: 14px;
+}
+.form-card h2 { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin: 0; color: var(--cocoa-deep); }
+.form-error { font-size: 13.5px; color: var(--error); font-weight: 700; margin: 0; text-align: center; display: none; }
+.form-error.is-visible { display: block; }
+.form-note { font-size: 12.5px; color: var(--taupe); margin: 0; text-align: center; }
+.btn-gold {
+  background: var(--gold); color: var(--cream-card); border: none; border-radius: 14px;
+  padding: 16px; font-weight: 800; font-size: 16px;
+  box-shadow: 0 8px 24px rgba(198,139,63,0.4); transition: transform 0.2s ease;
+}
+.btn-gold:hover { transform: translateY(-3px); }
+.btn-gold:active { transform: scale(0.97); }
+.btn-whatsapp {
+  background: var(--whatsapp); color: #FFFFFF; border: none; border-radius: 14px;
+  padding: 16px; font-weight: 800; font-size: 16px;
+  box-shadow: 0 8px 24px rgba(37,211,102,0.4); transition: transform 0.2s ease;
+}
+.btn-whatsapp:hover { transform: translateY(-3px); }
+.btn-whatsapp:active { transform: scale(0.97); }
+
+/* ============================================================
+   HOME
+   ============================================================ */
+.home-hero {
+  position: relative; z-index: 5; min-height: 100vh;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  padding: 140px 24px 64px;
+}
+.home-hero-inner {
+  max-width: 1280px; margin: 0 auto; width: 100%;
+  display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 28px;
+}
+.home-hero-copy { max-width: 700px; animation: jlRise 0.9s ease 0.15s both; }
+.home-hero-copy .script-lead { font-size: clamp(30px, 4vw, 44px); margin-bottom: 4px; }
+.home-hero-copy h1 {
+  font-family: var(--font-display); font-weight: 700;
+  font-size: clamp(52px, 8vw, 104px); line-height: 1.02; letter-spacing: -0.02em;
+  color: var(--cocoa-deep); margin: 0 0 14px; text-shadow: 0 2px 30px rgba(251,246,236,0.9);
+  text-wrap: balance;
+}
+.home-hero-copy p {
+  font-size: clamp(17px, 2vw, 21px); font-weight: 700; color: var(--cocoa-soft);
+  margin: 0 0 26px; text-shadow: 0 1px 12px rgba(251,246,236,0.95); letter-spacing: 0.04em;
+}
+.home-hero-ctas { display: flex; flex-wrap: wrap; gap: 14px; }
+.cta-primary {
+  background: var(--gold); color: var(--cream-card); font-weight: 800; font-size: 16px;
+  padding: 15px 34px; border-radius: 14px; text-decoration: none;
+  box-shadow: 0 8px 26px rgba(198,139,63,0.45);
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+}
+.cta-primary:hover { transform: translateY(-4px); box-shadow: 0 14px 32px rgba(198,139,63,0.55); }
+.cta-ghost {
+  background: rgba(251,246,236,0.45); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px);
+  color: var(--cocoa); border: 1.5px solid rgba(64,46,36,0.45);
+  font-weight: 800; font-size: 16px; padding: 15px 34px; border-radius: 14px;
+  text-decoration: none; transition: all 0.25s ease;
+}
+.cta-ghost:hover { background: var(--cocoa); color: var(--cream); transform: translateY(-4px); }
+
+.hours-badge-wrap { animation: jlRise 0.9s ease 0.5s both; }
+.hours-badge {
+  position: relative;
+  background: rgba(251,246,236,0.70); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  border: 1px solid rgba(64,46,36,0.14);
+  box-shadow: 0 10px 34px rgba(64,46,36,0.18), inset 0 1px 1px rgba(255,255,255,0.6);
+  border-radius: 16px; padding: 16px 24px;
+  display: flex; align-items: center; gap: 14px;
+}
+.steam { position: relative; width: 26px; height: 26px; }
+.steam span {
+  position: absolute; bottom: 2px; border-radius: 50%; filter: blur(2px);
+  animation: jlSteam 2.6s ease-out infinite;
+}
+.steam span:nth-child(1) { left: 4px;  width: 7px; height: 10px; background: rgba(92,68,58,0.55); }
+.steam span:nth-child(2) { left: 11px; width: 7px; height: 12px; background: rgba(92,68,58,0.45); animation-delay: 0.9s; }
+.steam span:nth-child(3) { left: 18px; width: 6px; height: 9px;  background: rgba(92,68,58,0.5);  animation-delay: 1.7s; }
+.hours-badge strong { font-weight: 800; font-size: 14.5px; color: var(--cocoa-deep); display: block; }
+.hours-badge small { font-size: 12.5px; color: var(--cocoa-muted); }
+
+/* products carousel */
+.home-products { padding: 72px 0 76px; }
+.section-head { text-align: center; margin-bottom: 40px; }
+.section-head .script-lead { font-size: 34px; text-shadow: none; margin-bottom: 2px; }
+.section-head h2 { font-size: clamp(32px, 4.5vw, 46px); }
+.section-head p { font-size: 16px; color: var(--cocoa-muted); margin: 12px auto 0; max-width: 520px; }
+.product-rail {
+  display: flex; gap: 22px; overflow-x: auto; padding: 14px 4px 26px;
+  scroll-snap-type: x mandatory; scrollbar-width: thin;
+  scrollbar-color: var(--gold) #F0E6D4;
+}
+.product-card {
+  flex: 0 0 250px; scroll-snap-align: start;
+  background: var(--cream-card); border: 1px solid rgba(64,46,36,0.09); border-radius: 20px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 4px 16px rgba(64,46,36,0.07);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.product-card:hover {
+  transform: translateY(-10px) rotate(-1deg) scale(1.02);
+  box-shadow: 0 24px 44px rgba(110,74,38,0.22);
+}
+.product-img {
+  background: radial-gradient(circle at 50% 60%, var(--cream-glow) 0%, var(--cream-card) 75%);
+  border-radius: 14px; padding: 10px;
+  display: flex; align-items: center; justify-content: center;
+}
+.product-img img { width: 100%; height: 150px; object-fit: contain; filter: drop-shadow(0 10px 14px rgba(64,46,36,0.22)); }
+.product-title-row { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.product-title-row h3 { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--cocoa-deep); margin: 0; }
+.product-price { font-weight: 800; font-size: 17px; color: var(--gold-deep); white-space: nowrap; }
+.product-stars { color: var(--gold-light); font-size: 14px; letter-spacing: 3px; }
+.btn-add {
+  margin-top: auto; background: var(--cocoa); color: var(--parchment); border: none;
+  border-radius: 12px; padding: 12px 16px; font-weight: 800; font-size: 14px;
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+.btn-add:hover { background: var(--gold); color: var(--cream-card); transform: translateY(-2px); }
+.btn-add:active { transform: scale(0.96); }
+
+.home-spacer { position: relative; z-index: 5; height: 180px; }
+
+/* about strip */
+.home-about { padding: 76px 24px; }
+.home-about-grid {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 48px; align-items: center;
+}
+.about-photo { position: relative; }
+.about-photo-frame {
+  border-radius: 24px; overflow: hidden;
+  box-shadow: 0 24px 60px rgba(64,46,36,0.22); transform: rotate(-1.5deg);
+}
+.about-photo-frame img { width: 100%; height: 380px; object-fit: cover; background: #FFFFFF; }
+.about-photo-tag {
+  position: absolute; right: -10px; bottom: -22px;
+  background: var(--gold); color: var(--cream-card); border-radius: 18px; padding: 14px 22px;
+  box-shadow: 0 12px 30px rgba(198,139,63,0.45); transform: rotate(2deg);
+  animation: jlDrift 5s ease-in-out infinite;
+}
+.about-photo-tag strong { font-family: var(--font-display); font-weight: 700; font-size: 22px; display: block; }
+.about-photo-tag span { font-size: 13px; opacity: 0.92; }
+.home-about-copy .script-lead { font-size: 36px; text-shadow: none; }
+.home-about-copy h2 { font-size: clamp(30px, 4vw, 42px); margin: 6px 0 16px; text-wrap: balance; }
+.home-about-copy > p { font-size: 16.5px; line-height: 1.75; color: var(--cocoa-soft); margin: 0 0 26px; max-width: 520px; }
+.stats-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 14px; margin-bottom: 26px; }
+.stat-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 16px 12px; text-align: center; box-shadow: 0 4px 14px rgba(64,46,36,0.06);
+}
+.stat-card b { font-family: var(--font-display); font-size: 32px; font-weight: 700; color: var(--gold-deep); display: block; }
+.stat-card b small { font-size: 18px; }
+.stat-card span { font-size: 12.5px; font-weight: 700; color: var(--cocoa-muted); letter-spacing: 0.04em; }
+.link-underline {
+  color: var(--gold-deep); font-weight: 800; font-size: 15.5px; text-decoration: none;
+  border-bottom: 2px solid var(--gold-light); padding-bottom: 2px; transition: color 0.2s ease;
+}
+.link-underline:hover { color: #8F5F22; }
+
+/* cakes teaser */
+.home-cakes { padding: 70px 24px; }
+.home-cakes-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 40px; align-items: center; }
+.home-cakes .script-lead { color: var(--gold-light); font-size: 34px; text-shadow: none; }
+.home-cakes h2 { font-size: clamp(30px, 4vw, 44px); color: var(--parchment); margin: 6px 0 14px; text-wrap: balance; }
+.home-cakes p { font-size: 16px; line-height: 1.7; color: var(--parchment-dim); margin: 0 0 26px; max-width: 460px; }
+.home-cakes-cta {
+  display: inline-block; background: var(--gold); color: var(--cream-card);
+  font-weight: 800; font-size: 15.5px; padding: 14px 30px; border-radius: 14px;
+  text-decoration: none; box-shadow: 0 8px 24px rgba(198,139,63,0.4); transition: transform 0.25s ease;
+}
+.home-cakes-cta:hover { transform: translateY(-3px); }
+.home-cakes-photo { display: flex; justify-content: center; }
+.home-cakes-photo img {
+  width: min(380px, 100%); border-radius: 24px; box-shadow: 0 30px 70px rgba(0,0,0,0.45);
+  transform: rotate(1.5deg); animation: jlDrift 6s ease-in-out infinite; background: #FFFFFF;
+}
+
+/* testimonials */
+.home-testimonials { padding: 76px 24px; }
+.home-testimonials .wrap-t { max-width: 820px; margin: 0 auto; text-align: center; }
+.home-testimonials .script-lead { font-size: 34px; text-shadow: none; }
+.home-testimonials h2 { font-size: clamp(30px, 4vw, 42px); margin: 4px 0 34px; }
+.testimonial-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 24px;
+  padding: 40px 36px 32px; box-shadow: 0 14px 40px rgba(64,46,36,0.10); position: relative;
+}
+.testimonial-card .stars { color: var(--gold-light); font-size: 20px; letter-spacing: 5px; margin-bottom: 16px; }
+.testimonial-quote {
+  font-family: var(--font-display); font-size: clamp(18px, 2.4vw, 23px); line-height: 1.6;
+  color: var(--cocoa); margin: 0 0 20px; font-style: italic;
+}
+.testimonial-name { font-weight: 800; font-size: 15px; color: var(--gold-deep); }
+.testimonial-role { font-size: 13px; color: var(--taupe); }
+.testimonial-nav { display: flex; justify-content: center; gap: 12px; margin-top: 26px; }
+.testimonial-nav button {
+  width: 42px; height: 42px; border-radius: 50%; border: 1.5px solid rgba(64,46,36,0.25);
+  background: none; color: var(--cocoa); font-size: 17px;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.testimonial-nav button:hover { background: var(--cocoa); color: var(--parchment); }
+
+/* map strip */
+.home-map { padding: 56px 24px; }
+.home-map-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 32px; align-items: center; }
+.home-map iframe { width: 100%; height: 240px; border: none; border-radius: 18px; box-shadow: 0 10px 30px rgba(64,46,36,0.15); }
+.home-map-copy { display: flex; flex-direction: column; gap: 10px; }
+.home-map-copy h2 { font-size: 30px; }
+.home-map-copy p { font-size: 15.5px; color: var(--cocoa-soft); margin: 0; line-height: 1.7; }
+.home-map-ctas { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 8px; }
+.btn-dark {
+  background: var(--cocoa); color: var(--parchment); font-weight: 800; font-size: 14.5px;
+  padding: 13px 26px; border-radius: 12px; text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-dark:hover { background: var(--gold); color: var(--cream-card); }
+.btn-outline {
+  border: 1.5px solid rgba(64,46,36,0.35); color: var(--cocoa); font-weight: 800; font-size: 14.5px;
+  padding: 13px 26px; border-radius: 12px; text-decoration: none;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-outline:hover { background: var(--cocoa); color: var(--parchment); }
+
+/* ============================================================
+   MENU
+   ============================================================ */
+.menu-section { padding: 36px 24px 84px; min-height: 60vh; }
+.menu-tabs { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; margin-bottom: 38px; }
+.menu-tab {
+  background: rgba(255,253,247,0.85); color: var(--cocoa);
+  border: 1.5px solid rgba(64,46,36,0.22); border-radius: 999px; padding: 11px 24px;
+  font-weight: 800; font-size: 14.5px; transition: all 0.2s ease;
+}
+.menu-tab:hover { border-color: var(--gold); }
+.menu-tab.is-active { background: var(--cocoa); color: var(--parchment); }
+.menu-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 24px; }
+.menu-card {
+  background: var(--cream-card); border: 1px solid rgba(64,46,36,0.09); border-radius: 20px;
+  padding: 18px; display: flex; flex-direction: column; gap: 10px;
+  box-shadow: 0 4px 16px rgba(64,46,36,0.07);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.menu-card:hover { transform: translateY(-8px) scale(1.015); box-shadow: 0 22px 40px rgba(110,74,38,0.20); }
+.menu-card .product-img img { height: 165px; }
+.menu-card h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--cocoa-deep); margin: 0; }
+.menu-card .desc { font-size: 13.5px; line-height: 1.55; color: var(--cocoa-muted); margin: 0; }
+.menu-tags { display: flex; gap: 6px; flex-wrap: wrap; }
+.menu-tag {
+  font-size: 11px; font-weight: 800; color: var(--taupe); background: var(--cream-tint);
+  border-radius: 6px; padding: 4px 9px; letter-spacing: 0.03em;
+}
+
+/* ============================================================
+   ORDER
+   ============================================================ */
+.order-section { padding: 44px 24px 90px; }
+.order-grid {
+  max-width: 1180px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 36px; align-items: start;
+}
+.order-list { display: flex; flex-direction: column; gap: 14px; }
+.order-list h2 { font-family: var(--font-display); font-size: 26px; font-weight: 700; margin: 0 0 6px; color: var(--cocoa-deep); }
+.order-row {
+  display: flex; align-items: center; gap: 14px;
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 16px;
+  padding: 12px 16px; box-shadow: 0 3px 10px rgba(64,46,36,0.05);
+}
+.order-row img { width: 58px; height: 58px; object-fit: contain; background: var(--cream-glow); border-radius: 12px; padding: 4px; }
+.order-row-info { flex: 1; min-width: 0; }
+.order-row-info b { font-weight: 800; font-size: 15.5px; color: var(--cocoa-deep); display: block; }
+.order-row-info span { font-size: 13.5px; color: var(--gold-deep); font-weight: 800; }
+.qty-controls { display: flex; align-items: center; gap: 10px; }
+.qty-controls .qty { min-width: 20px; text-align: center; font-weight: 800; font-size: 16px; }
+.btn-dec {
+  width: 34px; height: 34px; border-radius: 10px; border: 1.5px solid rgba(64,46,36,0.25);
+  background: none; color: var(--cocoa); font-size: 17px; font-weight: 800;
+  transition: background 0.2s ease;
+}
+.btn-dec:hover { background: var(--cream-tint); }
+.btn-inc {
+  width: 34px; height: 34px; border-radius: 10px; border: none;
+  background: var(--cocoa); color: var(--parchment); font-size: 17px; font-weight: 800;
+  transition: background 0.2s ease;
+}
+.btn-inc:hover { background: var(--gold); }
+.order-panel {
+  position: sticky; top: 100px; display: flex; flex-direction: column; gap: 18px;
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 22px;
+  padding: 26px; box-shadow: 0 14px 40px rgba(64,46,36,0.12);
+}
+.order-panel h2 { font-family: var(--font-display); font-size: 26px; font-weight: 700; margin: 0; color: var(--cocoa-deep); }
+.fulfillment-toggle { display: flex; gap: 10px; }
+.fulfillment-toggle button {
+  flex: 1; padding: 13px; border-radius: 12px; border: 1.5px solid rgba(64,46,36,0.25);
+  background: var(--cream); color: var(--cocoa); font-weight: 800; font-size: 14.5px;
+}
+.fulfillment-toggle button.is-active { background: var(--cocoa); color: var(--parchment); border-color: var(--cocoa); }
+.delivery-note { font-size: 13px; color: var(--taupe); margin: -8px 0 0; line-height: 1.5; }
+.order-summary { border-top: 1.5px dashed rgba(64,46,36,0.2); padding-top: 14px; display: flex; flex-direction: column; gap: 6px; }
+.order-line { display: flex; justify-content: space-between; font-size: 14px; color: var(--cocoa-soft); }
+.order-line b { font-weight: 800; }
+.order-total { display: flex; justify-content: space-between; font-size: 19px; font-weight: 800; color: var(--cocoa-deep); margin-top: 6px; }
+.order-total span:last-child { color: var(--gold-deep); }
+.rider-note { font-size: 12.5px; color: var(--taupe); }
+.is-hidden { display: none !important; }
+
+/* ============================================================
+   CUSTOM CAKES
+   ============================================================ */
+.cakes-gallery-section { padding: 50px 24px 30px; }
+.cakes-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 22px; margin-bottom: 26px; }
+.cake-card {
+  border-radius: 22px; overflow: hidden; border: 1px solid var(--line);
+  box-shadow: 0 6px 20px rgba(64,46,36,0.08); background: var(--cream-card);
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+.cake-card:hover { transform: translateY(-8px); box-shadow: 0 22px 44px rgba(110,74,38,0.2); }
+.cake-card img { width: 100%; height: 190px; object-fit: cover; }
+.cake-card-body { padding: 18px 20px; }
+.cake-card h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin: 0 0 6px; color: var(--cocoa-deep); }
+.cake-card p { font-size: 13.5px; color: var(--cocoa-muted); line-height: 1.55; margin: 0; }
+.cake-steps { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 18px; margin-bottom: 20px; }
+.cake-step { background: var(--cream-card); border: 1px solid var(--line); border-radius: 18px; padding: 22px; text-align: center; }
+.cake-step .num { font-family: var(--font-display); font-size: 38px; font-weight: 700; color: var(--gold-light); }
+.cake-step h3 { font-family: var(--font-display); font-size: 19px; margin: 4px 0 8px; color: var(--cocoa-deep); }
+.cake-step p { font-size: 13.5px; color: var(--cocoa-muted); margin: 0; line-height: 1.55; }
+.cake-form-section { padding: 10px 24px 90px; }
+.cake-form-section .form-card { max-width: 720px; margin: 0 auto; }
+.file-label { font-size: 13.5px; font-weight: 700; color: var(--cocoa-muted); display: flex; flex-direction: column; gap: 6px; }
+.file-label input { font-size: 13.5px; }
+
+/* ============================================================
+   CATERING
+   ============================================================ */
+.catering-packages { padding: 56px 24px 30px; }
+.packages-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.package-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 24px; padding: 30px;
+  display: flex; flex-direction: column; gap: 12px;
+  box-shadow: 0 10px 30px rgba(64,46,36,0.10); transition: transform 0.3s ease;
+}
+.package-card:hover { transform: translateY(-8px); }
+.package-card.is-popular { background: var(--cocoa); border: none; }
+.package-badge {
+  align-self: flex-start; background: var(--gold); color: var(--cream-card);
+  font-size: 11.5px; font-weight: 800; letter-spacing: 0.08em; border-radius: 999px; padding: 5px 13px;
+}
+.package-card h3 { font-family: var(--font-display); font-size: 24px; font-weight: 700; margin: 0; color: var(--cocoa-deep); }
+.package-card.is-popular h3 { color: var(--parchment); }
+.package-price { font-family: var(--font-display); font-size: 34px; font-weight: 700; color: var(--gold); }
+.package-card p { font-size: 14px; color: var(--cocoa-soft); margin: 0; line-height: 1.6; }
+.package-card ul { margin: 4px 0 0; padding: 0 0 0 18px; display: flex; flex-direction: column; gap: 7px; }
+.package-card li { font-size: 14px; color: var(--cocoa-soft); }
+.package-card.is-popular p, .package-card.is-popular li { color: var(--parchment-dim); }
+.packages-note { text-align: center; font-size: 13px; color: var(--taupe); margin: 22px 0 0; }
+.catering-form-section { padding: 30px 24px 90px; }
+.catering-form-section .form-card { max-width: 680px; margin: 0 auto; }
+
+/* ============================================================
+   OUR STORY
+   ============================================================ */
+.story-intro { padding: 60px 24px; }
+.story-intro .inner { max-width: 760px; margin: 0 auto; }
+.story-pull {
+  font-family: var(--font-display); font-size: clamp(20px, 2.6vw, 26px); line-height: 1.65;
+  color: var(--cocoa); margin: 0 0 22px; font-style: italic; text-align: center;
+}
+.story-intro p.body { font-size: 16.5px; line-height: 1.8; color: var(--cocoa-soft); margin: 0 0 18px; }
+.story-intro p.body:last-of-type { margin-bottom: 0; }
+.story-divider { display: flex; justify-content: center; margin: 36px 0; }
+.signature-card {
+  background: var(--cocoa); border-radius: 24px; padding: 34px; text-align: center;
+  box-shadow: 0 16px 44px rgba(64,46,36,0.25);
+}
+.signature-card .script-lead { font-size: 32px; color: var(--gold-light); text-shadow: none; }
+.signature-card h2 { font-family: var(--font-display); font-size: clamp(28px, 4vw, 38px); font-weight: 700; color: var(--parchment); margin: 4px 0 10px; }
+.signature-card p { font-size: 15.5px; line-height: 1.7; color: var(--parchment-dim); margin: 0 auto; max-width: 520px; }
+.story-values, .story-team { padding: 10px 24px 60px; }
+.story-team { padding-bottom: 70px; }
+.story-values h2, .story-team h2, .story-gallery h2 {
+  font-family: var(--font-display); font-size: clamp(28px, 4vw, 38px); font-weight: 700;
+  color: var(--cocoa-deep); margin: 0 0 28px; text-align: center;
+}
+.values-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 20px; }
+.value-card { background: var(--cream-card); border: 1px solid var(--line); border-radius: 20px; padding: 28px; text-align: center; }
+.value-card .icon { font-size: 36px; margin-bottom: 8px; }
+.value-card h3 { font-family: var(--font-display); font-size: 21px; margin: 0 0 8px; color: var(--cocoa-deep); }
+.value-card p { font-size: 14px; color: var(--cocoa-muted); line-height: 1.6; margin: 0; }
+.team-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 20px; }
+.team-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 20px;
+  padding: 26px 20px; text-align: center; transition: transform 0.3s ease;
+}
+.team-card:hover { transform: translateY(-6px); }
+.team-avatar {
+  width: 86px; height: 86px; border-radius: 50%; margin: 0 auto 14px;
+  background: linear-gradient(135deg, #EDD9BC 0%, #D9BD93 100%);
+  display: flex; align-items: center; justify-content: center; font-size: 34px;
+}
+.team-card h3 { font-family: var(--font-display); font-size: 19px; margin: 0 0 4px; color: var(--cocoa-deep); }
+.team-card p { font-size: 13px; color: var(--taupe); margin: 0; }
+.story-gallery { padding: 60px 24px 70px; }
+.gallery-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.gallery-grid img { width: 100%; height: 200px; object-fit: cover; border-radius: 16px; background: #FFFFFF; }
+.photo-placeholder {
+  height: 200px; border-radius: 16px;
+  background: linear-gradient(135deg, #EDD9BC 0%, #D9BD93 100%);
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px;
+}
+.photo-placeholder .icon { font-size: 32px; }
+.photo-placeholder span:last-child { font-size: 12px; font-weight: 800; letter-spacing: 0.08em; color: rgba(64,46,36,0.6); }
+
+/* ============================================================
+   VISIT US
+   ============================================================ */
+.visit-section { padding: 50px 24px 90px; }
+.visit-inner { max-width: 1180px; margin: 0 auto; display: flex; flex-direction: column; gap: 32px; }
+.visit-map { width: 100%; height: 420px; border: none; border-radius: 24px; box-shadow: 0 18px 50px rgba(64,46,36,0.18); }
+.visit-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 22px; }
+.info-card { background: var(--cream-card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; }
+.info-card h3 { font-family: var(--font-display); font-size: 21px; margin: 0 0 10px; color: var(--cocoa-deep); }
+.info-card p { font-size: 15px; color: var(--cocoa-soft); line-height: 1.7; margin: 0; }
+.info-card p strong.hours { font-size: 18px; color: var(--gold-deep); }
+.info-card--actions { display: flex; flex-direction: column; gap: 12px; }
+.info-card--actions h3 { margin-bottom: 0; }
+.btn-call {
+  background: var(--cocoa); color: var(--parchment); font-weight: 800; font-size: 14.5px;
+  padding: 13px; border-radius: 12px; text-decoration: none; text-align: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-call:hover { background: var(--gold); color: var(--cream-card); }
+.btn-wa-small {
+  background: var(--whatsapp); color: #FFFFFF; font-weight: 800; font-size: 14.5px;
+  padding: 13px; border-radius: 12px; text-decoration: none; text-align: center;
+  transition: transform 0.2s ease;
+}
+.btn-wa-small:hover { transform: translateY(-2px); }
+.btn-directions {
+  border: 1.5px solid rgba(64,46,36,0.3); color: var(--cocoa); font-weight: 800; font-size: 14.5px;
+  padding: 12px; border-radius: 12px; text-decoration: none; text-align: center;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+.btn-directions:hover { background: var(--cocoa); color: var(--parchment); }
+.visit-gallery { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 16px; }
+.visit-gallery img { width: 100%; height: 190px; object-fit: cover; border-radius: 16px; background: #FFFFFF; }
+.visit-gallery .photo-placeholder { height: 190px; }
+.visit-gallery .photo-placeholder .icon { font-size: 30px; }
+.visit-gallery .photo-placeholder span:last-child { font-size: 11.5px; }
+
+/* ============================================================
+   BLOG
+   ============================================================ */
+.blog-section { padding: 50px 24px 90px; min-height: 40vh; }
+.blog-grid { max-width: 1080px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 24px; }
+.blog-card {
+  background: var(--cream-card); border: 1px solid var(--line); border-radius: 20px;
+  overflow: hidden; box-shadow: 0 6px 20px rgba(64,46,36,0.07); transition: transform 0.3s ease;
+}
+.blog-card:hover { transform: translateY(-6px); }
+.blog-cover { height: 170px; display: flex; align-items: center; justify-content: center; font-size: 44px; }
+.blog-cover--1 { background: linear-gradient(135deg, #F7E8D2 0%, #EDD9BC 100%); }
+.blog-cover--2 { background: linear-gradient(135deg, #F3EADF 0%, #E6D7C4 100%); }
+.blog-cover--3 { background: linear-gradient(135deg, #EFE3CE 0%, #E2CFAF 100%); }
+.blog-body { padding: 22px; }
+.blog-soon {
+  display: inline-block; background: var(--cream-tint); color: var(--taupe);
+  font-size: 11px; font-weight: 800; letter-spacing: 0.08em; border-radius: 6px;
+  padding: 4px 10px; margin-bottom: 10px;
+}
+.blog-card h3 { font-family: var(--font-display); font-size: 20px; font-weight: 700; margin: 0 0 8px; color: var(--cocoa-deep); }
+.blog-card p { font-size: 14px; color: var(--cocoa-muted); line-height: 1.6; margin: 0; }
+.blog-footnote { text-align: center; font-size: 14px; color: var(--taupe); margin: 36px 0 0; }
+
+/* ============================================================
+   CONTACT
+   ============================================================ */
+.contact-section { padding: 50px 24px 90px; }
+.contact-grid {
+  max-width: 1080px; margin: 0 auto;
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+  gap: 32px; align-items: start;
+}
+.contact-grid .form-card { padding: 32px; }
+.contact-grid .form-card h2 { font-size: 26px; }
+.contact-aside { display: flex; flex-direction: column; gap: 20px; }
+.contact-map { width: 100%; height: 250px; border: none; border-radius: 20px; box-shadow: 0 12px 36px rgba(64,46,36,0.15); }
+.contact-details { background: var(--cream-card); border: 1px solid var(--line); border-radius: 20px; padding: 26px; display: flex; flex-direction: column; gap: 12px; }
+.contact-detail { display: flex; gap: 12px; align-items: baseline; }
+.contact-detail .icon { font-size: 18px; }
+.contact-detail span, .contact-detail a { font-size: 15px; }
+.contact-detail span { color: var(--cocoa-soft); line-height: 1.6; }
+.contact-detail a { color: var(--gold-deep); font-weight: 800; text-decoration: none; }
+
+/* ============================================================
+   FOOTER + FLOATING ELEMENTS
+   ============================================================ */
+.site-footer { background: var(--cocoa-deep); color: #E8DCC8; padding: 56px 24px 28px; position: relative; z-index: 5; }
+.footer-grid { max-width: 1180px; margin: 0 auto; display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 40px; }
+.footer-brand { display: flex; flex-direction: column; gap: 14px; }
+.footer-brand-row { display: flex; align-items: center; gap: 12px; }
+.footer-logo-tile { background: var(--cream); border-radius: 14px; padding: 8px; display: inline-flex; }
+.footer-logo-tile img { height: 56px; width: auto; }
+.footer-script { font-family: var(--font-script); font-size: 30px; color: var(--gold-light); }
+.footer-brand p { font-size: 14.5px; line-height: 1.65; color: var(--parchment-dim); margin: 0; max-width: 320px; }
+.pay-badges { display: flex; gap: 8px; flex-wrap: wrap; }
+.pay-badge {
+  font-size: 11px; font-weight: 800; letter-spacing: 0.06em;
+  background: rgba(232,220,200,0.10); border: 1px solid rgba(232,220,200,0.22);
+  border-radius: 6px; padding: 5px 10px;
+}
+.pay-badge--momo { background: rgba(217,167,91,0.18); border-color: rgba(217,167,91,0.45); color: #E9C98F; }
+.footer-col { display: flex; flex-direction: column; gap: 10px; }
+.footer-col h4 { font-family: var(--font-display); font-size: 18px; color: var(--parchment); margin: 0 0 6px; }
+.footer-col p { font-size: 14.5px; line-height: 1.6; color: var(--parchment-dim); margin: 0; }
+.footer-col a { font-size: 14.5px; color: var(--gold-light); text-decoration: none; font-weight: 700; }
+.footer-news { display: flex; flex-direction: column; gap: 12px; }
+.footer-news h4 { margin: 0; }
+.footer-news-row { display: flex; gap: 8px; }
+.footer-news input {
+  flex: 1; min-width: 0; background: rgba(232,220,200,0.08); border: 1px solid rgba(232,220,200,0.25);
+  border-radius: 10px; padding: 11px 14px; color: var(--parchment); font-size: 14px; outline: none;
+}
+.footer-news button {
+  background: var(--gold); color: var(--cream-card); border: none; border-radius: 10px;
+  padding: 11px 18px; font-weight: 800; font-size: 14px; transition: background 0.2s ease;
+}
+.footer-news button:hover { background: var(--gold-deep); }
+.footer-news small { font-size: 12.5px; color: #9A8A7A; }
+.footer-bottom {
+  max-width: 1180px; margin: 36px auto 0; border-top: 1px solid rgba(232,220,200,0.15);
+  padding-top: 18px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+}
+.footer-bottom span { font-size: 13px; color: #9A8A7A; }
+
+.fab-whatsapp {
+  position: fixed; right: 22px; bottom: 22px; z-index: 80;
+  width: 58px; height: 58px; border-radius: 50%; background: var(--whatsapp);
+  display: flex; align-items: center; justify-content: center;
+  box-shadow: 0 10px 26px rgba(37,211,102,0.45); transition: transform 0.25s ease;
+}
+.fab-whatsapp:hover { transform: scale(1.1); }
+
+.mobile-order-bar {
+  position: fixed; left: 0; right: 0; bottom: 0; z-index: 70; display: none;
+  background: rgba(46,33,26,0.97);
+  padding: 12px 16px calc(12px + env(safe-area-inset-bottom));
+  justify-content: center;
+}
+.mobile-order-bar a {
+  width: 100%; max-width: 420px; text-align: center;
+  background: var(--gold); color: var(--cream-card); font-weight: 800; font-size: 16px;
+  padding: 14px; border-radius: 12px; text-decoration: none;
+}
+@media (max-width: 719px) {
+  .mobile-order-bar { display: flex; }
+  body { padding-bottom: 70px; }
+}
+:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+</style>
+</head>
+<body>
+
+<!-- ============ Shared background video ============ -->
+<video class="bg-video" src="assets/hero-bg.mp4" autoplay muted loop playsinline></video>
+<div class="bg-overlay"></div>
+
+<!-- ============ Navigation ============ -->
+<nav class="nav">
+  <div class="nav-bar" id="navBar">
+    <a class="nav-brand" href="#home">
+      <img src="assets/logo.png" alt="JL Bakery">
+      <span>JL Bakery</span>
+    </a>
+    <div class="nav-links">
+      <a href="#home">Home</a>
+      <a href="#menu">Menu</a>
+      <a href="#custom-cakes">Custom Cakes</a>
+      <a href="#catering">Catering</a>
+      <a href="#our-story">Our Story</a>
+      <a href="#visit">Visit Us</a>
+      <a href="#blog">Blog</a>
+      <a href="#contact">Contact</a>
+    </div>
+    <div class="nav-actions">
+      <a class="nav-order" href="#order">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="21" r="1"/><circle cx="20" cy="21" r="1"/><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"/></svg>
+        <span>Order Now</span>
+        <span class="nav-cart-badge" id="cartBadge">0</span>
+      </a>
+      <button class="nav-hamburger" id="hamburger" aria-label="Menu">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <div class="nav-panel" id="navPanel">
+    <div class="nav-panel-head">
+      <img src="assets/logo.png" alt="JL Bakery">
+      <button class="nav-panel-close" id="panelClose" aria-label="Close">&times;</button>
+    </div>
+    <a href="#home">Home</a>
+    <a href="#menu">Menu</a>
+    <a href="#custom-cakes">Custom Cakes</a>
+    <a href="#catering">Catering</a>
+    <a href="#our-story">Our Story</a>
+    <a href="#visit">Visit Us</a>
+    <a href="#blog">Blog</a>
+    <a href="#contact">Contact</a>
+    <a class="nav-panel-order" href="#order">Order Now</a>
+  </div>
+  <div class="nav-scrim" id="navScrim"></div>
+</nav>
+
+<!-- ============ HOME ============ -->
+<main class="page" data-page="home">
+  <header class="home-hero">
+    <div class="home-hero-inner">
+      <div class="home-hero-copy">
+        <div class="script-lead">Freshly Baked Everyday</div>
+        <h1>Tasty Experience</h1>
+        <p>Fresh. Affordable. For Everyone.</p>
+        <div class="home-hero-ctas">
+          <a class="cta-primary" href="#order">Order Now</a>
+          <a class="cta-ghost" href="#menu">View Menu</a>
+        </div>
+      </div>
+      <div class="hours-badge-wrap">
+        <div class="hours-badge">
+          <div class="steam" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div>
+            <strong>Open Daily 6AM &ndash; 10PM</strong>
+            <small>Off Spintex Road &middot; Shell Signboard Busstop</small>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <section class="section section--paper home-products">
+    <div class="wrap">
+      <div class="bread-divider" aria-hidden="true">
+        <svg width="220" height="26" viewBox="0 0 220 26" fill="none">
+          <path d="M10 13 H 88" stroke="#C68B3F" stroke-width="1.2"/>
+          <path d="M132 13 H 210" stroke="#C68B3F" stroke-width="1.2"/>
+          <path d="M110 5 C 116 9, 116 17, 110 21 C 104 17, 104 9, 110 5 Z" fill="#C68B3F" opacity="0.85"/>
+          <circle cx="96" cy="13" r="2.2" fill="#C68B3F"/>
+          <circle cx="124" cy="13" r="2.2" fill="#C68B3F"/>
+          <path d="M88 13 C 92 8, 96 8, 96 13" stroke="#C68B3F" stroke-width="1" fill="none"/>
+          <path d="M124 13 C 124 8, 128 8, 132 13" stroke="#C68B3F" stroke-width="1" fill="none"/>
+        </svg>
+      </div>
+      <div class="section-head">
+        <div class="script-lead">Bread of the day</div>
+        <h2 class="display">Fresh From Our Ovens</h2>
+        <p>Every classic on our counter is just &#8373;5.00 &mdash; that's the JL promise. Baked fresh, all day, every day.</p>
+      </div>
+      <div class="product-rail" id="heroProducts"></div>
+    </div>
+  </section>
+
+  <div class="home-spacer"></div>
+
+  <section class="section section--paper home-about">
+    <div class="wrap-md home-about-grid">
+      <div class="about-photo">
+        <div class="about-photo-frame">
+          <img src="assets/bread-roll.jpg" alt="Fresh bread at JL Bakery">
+        </div>
+        <div class="about-photo-tag">
+          <strong>Since June 2024</strong>
+          <span>Proudly baking in Accra</span>
+        </div>
+      </div>
+      <div class="home-about-copy">
+        <div class="script-lead">Passion with flour</div>
+        <h2 class="display">A Neighborhood Bakery, For Everyone</h2>
+        <p>JL Bakery delivers the finest baked goodies off Spintex Road &mdash; heavenly cakes, delightful cookies and fresh bread, from exquisite pastries to custom-designed cakes. A tasty experience, priced for everyone.</p>
+        <div class="stats-grid" id="statsGrid">
+          <div class="stat-card"><b data-stat="b">0</b><span>Bakers &amp; Chefs</span></div>
+          <div class="stat-card"><b data-stat="r">0</b><span>Recipes</span></div>
+          <div class="stat-card"><b data-stat="br">0</b><span>Breads / Day</span></div>
+          <div class="stat-card"><b><span data-stat="f">0</span><small>kg</small></b><span>Flour Daily</span></div>
+        </div>
+        <a class="link-underline" href="#our-story">Read our story &rarr;</a>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--cocoa home-cakes">
+    <div class="wrap-md home-cakes-grid">
+      <div>
+        <div class="script-lead">Custom designed</div>
+        <h2 class="display">Cakes Made Just For You</h2>
+        <p>Birthdays, weddings, office parties &mdash; tell us the occasion and our bakers will design it, layer by layer. Order at least 3 days ahead.</p>
+        <a class="home-cakes-cta" href="#custom-cakes">Request a Cake</a>
+      </div>
+      <div class="home-cakes-photo">
+        <img src="assets/cake-wedding.jpg" alt="Tiered custom celebration cakes">
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--paper home-testimonials">
+    <div class="wrap-t">
+      <div class="script-lead">Sweet words</div>
+      <h2 class="display">What Our Customers Say</h2>
+      <div class="testimonial-card">
+        <div class="stars" aria-hidden="true">&#9733;&#9733;&#9733;&#9733;&#9733;</div>
+        <p class="testimonial-quote" id="tQuote"></p>
+        <div class="testimonial-name" id="tName"></div>
+        <div class="testimonial-role" id="tRole"></div>
+        <div class="testimonial-nav">
+          <button id="tPrev" aria-label="Previous">&larr;</button>
+          <button id="tNext" aria-label="Next">&rarr;</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="section section--tint home-map">
+    <div class="wrap-md home-map-grid">
+      <iframe src="https://www.google.com/maps?q=Shell%20Signboard%20Bus%20Stop%2C%20Spintex%20Road%2C%20Accra%2C%20Ghana&amp;output=embed" title="JL Bakery location" loading="lazy"></iframe>
+      <div class="home-map-copy">
+        <h2 class="display">Come Say Hello</h2>
+        <p>Off Spintex Road, Shell Signboard Busstop, Accra<br>Mon &ndash; Sun &middot; 6:00 AM &ndash; 10:00 PM<br>(+233) 20 261 9086</p>
+        <div class="home-map-ctas">
+          <a class="btn-dark" href="https://www.google.com/maps/dir/?api=1&amp;destination=Shell+Signboard+Bus+Stop+Spintex+Road+Accra" target="_blank" rel="noopener">Get Directions</a>
+          <a class="btn-outline" href="#visit">Visit Us page</a>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ MENU ============ -->
+<main class="page" data-page="menu">
+  <header class="page-hero">
+    <div class="script-lead">Freshly baked everyday</div>
+    <h1>Our Products</h1>
+    <p>Every classic just &#8373;5.00 &middot; Bread priced for everyone</p>
+  </header>
+  <section class="section section--paper97 menu-section">
+    <div class="wrap-md">
+      <div class="menu-tabs" id="menuTabs"></div>
+      <div class="menu-grid" id="menuGrid"></div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ ORDER ============ -->
+<main class="page" data-page="order">
+  <header class="page-hero">
+    <div class="script-lead">Skip the queue</div>
+    <h1>Order Online</h1>
+    <p>Build your order &mdash; we'll confirm it on WhatsApp. Pay by card, PayPal or Mobile Money.</p>
+  </header>
+  <section class="section section--paper97 order-section">
+    <div class="order-grid">
+      <div class="order-list">
+        <h2>1 &middot; Pick your goodies</h2>
+        <div id="orderList" style="display:flex;flex-direction:column;gap:14px;"></div>
+      </div>
+      <div class="order-panel">
+        <h2>2 &middot; Your details</h2>
+        <div class="fulfillment-toggle">
+          <button id="btnPickup" class="is-active">Pickup at Spintex</button>
+          <button id="btnDelivery">Delivery</button>
+        </div>
+        <p class="delivery-note is-hidden" id="deliveryNote">Delivery around Spintex &amp; nearby areas. Rider fee depends on distance &mdash; we confirm it on WhatsApp before dispatch.</p>
+        <input class="field" id="oName" placeholder="Your name" autocomplete="name">
+        <input class="field" id="oPhone" placeholder="Phone number" type="tel" autocomplete="tel">
+        <input class="field is-hidden" id="oAddress" placeholder="Delivery address / landmark">
+        <input class="field" id="oTime" placeholder="Preferred time (e.g. today 4pm)">
+        <div class="order-summary">
+          <div id="orderLines"></div>
+          <div class="order-total"><span>Total</span><span id="orderTotal">&#8373;0.00</span></div>
+          <div class="rider-note is-hidden" id="riderNote">+ rider fee, confirmed on WhatsApp</div>
+        </div>
+        <button class="btn-whatsapp" id="sendOrder">Send Order on WhatsApp</button>
+        <p class="form-error" id="oError"></p>
+        <p class="form-note">Pay on pickup or delivery &mdash; Visa, Mastercard, PayPal or Mobile Money.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ CUSTOM CAKES ============ -->
+<main class="page" data-page="custom-cakes">
+  <header class="page-hero">
+    <div class="script-lead">Made just for you</div>
+    <h1>Custom Cakes</h1>
+    <p>Birthdays &middot; Weddings &middot; Corporate &middot; From &#8373;150 &middot; Order at least 3 days ahead</p>
+  </header>
+  <section class="section section--paper97 cakes-gallery-section">
+    <div class="wrap-md">
+      <div class="cakes-gallery">
+        <div class="cake-card">
+          <img src="assets/cake-birthday.jpg" alt="Chocolate birthday cake with Happy Birthday icing">
+          <div class="cake-card-body">
+            <h3>Birthday Cakes</h3>
+            <p>Bright, fun and personal &mdash; any theme, any age, message piped by hand.</p>
+          </div>
+        </div>
+        <div class="cake-card">
+          <img src="assets/cake-wedding.jpg" alt="Tiered white wedding cakes with roses">
+          <div class="cake-card-body">
+            <h3>Wedding Cakes</h3>
+            <p>Elegant tiered designs in cream and gold, built for your big day.</p>
+          </div>
+        </div>
+        <div class="cake-card">
+          <img src="assets/cake-corporate.jpg" alt="Dessert table with individual dessert cups">
+          <div class="cake-card-body">
+            <h3>Corporate &amp; Events</h3>
+            <p>Branded cakes and dessert tables for launches, parties and church events.</p>
+          </div>
+        </div>
+      </div>
+      <div class="cake-steps">
+        <div class="cake-step">
+          <div class="num">1</div>
+          <h3>Request</h3>
+          <p>Tell us the occasion, size and design below &mdash; add a reference photo if you have one.</p>
+        </div>
+        <div class="cake-step">
+          <div class="num">2</div>
+          <h3>Confirm &amp; pay deposit</h3>
+          <p>We confirm the design and price on WhatsApp; a 50% deposit secures your date.</p>
+        </div>
+        <div class="cake-step">
+          <div class="num">3</div>
+          <h3>Pick up / delivery</h3>
+          <p>Collect at Spintex or have it delivered fresh on your big day.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section section--paper97 cake-form-section">
+    <div class="form-card">
+      <h2>Cake Request Form</h2>
+      <div class="field-row">
+        <select class="field" id="ckOccasion">
+          <option value="Birthday">Birthday</option>
+          <option value="Wedding">Wedding</option>
+          <option value="Corporate">Corporate</option>
+          <option value="Other">Other occasion</option>
+        </select>
+        <select class="field" id="ckSize">
+          <option value='6" (8–10 servings)'>6" &middot; 8&ndash;10 servings</option>
+          <option value='8" (15–20 servings)'>8" &middot; 15&ndash;20 servings</option>
+          <option value='10" (25–30 servings)'>10" &middot; 25&ndash;30 servings</option>
+          <option value="Tiered (50+ servings)">Tiered &middot; 50+ servings</option>
+        </select>
+      </div>
+      <div class="field-row">
+        <select class="field" id="ckFlavour">
+          <option value="Vanilla">Vanilla</option>
+          <option value="Chocolate">Chocolate</option>
+          <option value="Red Velvet">Red Velvet</option>
+          <option value="Fruit">Fruit</option>
+          <option value="Mixed / let's discuss">Mixed / let's discuss</option>
+        </select>
+        <input class="field" type="date" id="ckDate">
+      </div>
+      <textarea class="field" id="ckNotes" rows="4" placeholder="Design notes — colours, theme, message on the cake…"></textarea>
+      <label class="file-label">Reference photo (optional)
+        <input type="file" accept="image/*">
+      </label>
+      <div class="field-row">
+        <input class="field" id="ckName" placeholder="Your name" autocomplete="name">
+        <input class="field" id="ckPhone" placeholder="Phone number" type="tel" autocomplete="tel">
+      </div>
+      <button class="btn-gold" id="sendCake">Send Cake Request on WhatsApp</button>
+      <p class="form-error" id="ckError"></p>
+      <p class="form-note">Cakes start from &#8373;150 &middot; Please order at least 3 days ahead &middot; Attach your reference photo directly in WhatsApp</p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ CATERING ============ -->
+<main class="page" data-page="catering">
+  <header class="page-hero">
+    <div class="script-lead">Feed the whole crowd</div>
+    <h1>Catering &amp; Events</h1>
+    <p style="max-width:620px;">Office breakfasts, birthday parties, church events and weddings &mdash; fresh platters delivered across Accra.</p>
+  </header>
+  <section class="section section--paper97 catering-packages">
+    <div class="wrap-md">
+      <div class="packages-grid">
+        <div class="package-card">
+          <h3>Small Platter</h3>
+          <div class="package-price">&#8373;120</div>
+          <p>Perfect for office breakfasts and small gatherings of 10&ndash;15 people.</p>
+          <ul>
+            <li>24 assorted pastries</li>
+            <li>Croissants, doughnuts &amp; rolls</li>
+            <li>Free delivery near Spintex</li>
+          </ul>
+        </div>
+        <div class="package-card is-popular">
+          <span class="package-badge">MOST POPULAR</span>
+          <h3>Medium Platter</h3>
+          <div class="package-price">&#8373;280</div>
+          <p>Crowd-pleasing spread for parties and church events of 25&ndash;40 people.</p>
+          <ul>
+            <li>60 assorted pastries &amp; cookies</li>
+            <li>Mini sandwiches &amp; sausage rolls</li>
+            <li>Setup trays included</li>
+            <li>Free delivery near Spintex</li>
+          </ul>
+        </div>
+        <div class="package-card">
+          <h3>Large Platter</h3>
+          <div class="package-price">&#8373;520</div>
+          <p>Full event spread for weddings and big celebrations of 60+ guests.</p>
+          <ul>
+            <li>120+ assorted baked goods</li>
+            <li>Custom celebration cake add-on</li>
+            <li>Dedicated event coordinator</li>
+            <li>Delivery across Accra</li>
+          </ul>
+        </div>
+      </div>
+      <p class="packages-note">Sample packages &mdash; we'll tailor the mix and final price to your event and headcount.</p>
+    </div>
+  </section>
+  <section class="section section--paper97 catering-form-section">
+    <div class="form-card">
+      <h2>Plan Your Event</h2>
+      <div class="field-row">
+        <select class="field" id="evType">
+          <option value="Office breakfast">Office breakfast</option>
+          <option value="Birthday party">Birthday party</option>
+          <option value="Church event">Church event</option>
+          <option value="Wedding">Wedding</option>
+          <option value="Other">Other</option>
+        </select>
+        <input class="field" id="evGuests" type="number" min="1" placeholder="Number of guests">
+      </div>
+      <div class="field-row">
+        <input class="field" type="date" id="evDate">
+        <input class="field" id="evPhone" placeholder="Phone number" type="tel" autocomplete="tel">
+      </div>
+      <input class="field" id="evName" placeholder="Your name / organisation">
+      <textarea class="field" id="evNotes" rows="4" placeholder="Tell us about the event — venue, time, anything special…"></textarea>
+      <button class="btn-gold" id="sendCatering">Send Inquiry on WhatsApp</button>
+      <p class="form-error" id="evError"></p>
+    </div>
+  </section>
+</main>
+
+<!-- ============ OUR STORY ============ -->
+<main class="page" data-page="our-story">
+  <header class="page-hero">
+    <div class="script-lead">Passion with flour</div>
+    <h1>Our Story</h1>
+    <p>Baking for Accra since June 2024</p>
+  </header>
+  <section class="section section--paper97 story-intro">
+    <div class="inner">
+      <p class="story-pull">"Heavenly cakes, delightful cookies and fresh bread &mdash; a tasty experience, priced for everyone."</p>
+      <p class="body">JL Bakery opened its ovens in June 2024, just off Spintex Road at the Shell Signboard Busstop. The idea was simple: a neighborhood bakery where quality never comes with a luxury price tag. From the first morning, our promise has been the same &mdash; every classic on the counter costs just &#8373;5.00.</p>
+      <p class="body">Today our team of four bakers and chefs works through 56 kilos of flour a day, turning 215 recipes into 345 fresh breads, flaky croissants, chewy cookies and custom-designed cakes. Everything is baked on site, every single day, from 6 in the morning until 10 at night.</p>
+      <div class="story-divider" aria-hidden="true">
+        <svg width="220" height="26" viewBox="0 0 220 26" fill="none">
+          <path d="M10 13 H 88" stroke="#C68B3F" stroke-width="1.2"/>
+          <path d="M132 13 H 210" stroke="#C68B3F" stroke-width="1.2"/>
+          <path d="M110 5 C 116 9, 116 17, 110 21 C 104 17, 104 9, 110 5 Z" fill="#C68B3F" opacity="0.85"/>
+          <circle cx="96" cy="13" r="2.2" fill="#C68B3F"/>
+          <circle cx="124" cy="13" r="2.2" fill="#C68B3F"/>
+        </svg>
+      </div>
+      <div class="signature-card">
+        <div class="script-lead">Our signature</div>
+        <h2>The &#8373;5 Promise</h2>
+        <p>Bread priced for everyone. Whatever happens to the market, every classic bake on our counter stays at five cedis &mdash; so good bread is never a luxury in our neighborhood.</p>
+      </div>
+    </div>
+  </section>
+  <section class="section section--paper97 story-values">
+    <div class="wrap-sm">
+      <h2>What We Stand For</h2>
+      <div class="values-grid">
+        <div class="value-card">
+          <div class="icon">&#127806;</div>
+          <h3>Freshness</h3>
+          <p>Baked on site all day long &mdash; nothing sits overnight. If it's on the counter, it came out of our ovens today.</p>
+        </div>
+        <div class="value-card">
+          <div class="icon">&#129689;</div>
+          <h3>Affordability</h3>
+          <p>The &#8373;5 Promise keeps every classic within reach. Quality for everyone, not just for some.</p>
+        </div>
+        <div class="value-card">
+          <div class="icon">&#129309;</div>
+          <h3>Community</h3>
+          <p>We're a Spintex bakery first &mdash; feeding commuters, families, offices and churches around the Shell Signboard stop.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+  <section class="section section--paper97 story-team">
+    <div class="wrap-sm">
+      <h2>The Team &mdash; 4 Bakers &amp; Chefs</h2>
+      <div class="team-grid">
+        <div class="team-card"><div class="team-avatar">&#128104;&#127999;&#8205;&#127859;</div><h3>Head Baker</h3><p>Photo coming soon</p></div>
+        <div class="team-card"><div class="team-avatar">&#129360;</div><h3>Pastry Chef</h3><p>Photo coming soon</p></div>
+        <div class="team-card"><div class="team-avatar">&#127874;</div><h3>Cake Designer</h3><p>Photo coming soon</p></div>
+        <div class="team-card"><div class="team-avatar">&#9749;</div><h3>Caf&eacute; &amp; Counter Lead</h3><p>Photo coming soon</p></div>
+      </div>
+    </div>
+  </section>
+  <section class="section section--tint story-gallery">
+    <div class="wrap-sm">
+      <h2>Behind The Counter</h2>
+      <div class="gallery-grid">
+        <img src="assets/bread-roll.jpg" alt="Fresh bread roll">
+        <img src="assets/croissant.jpg" alt="Butter croissant">
+        <img src="assets/french-pastries.jpg" alt="French pastry">
+        <div class="photo-placeholder">
+          <span class="icon">&#128247;</span>
+          <span>SHOP PHOTOS COMING SOON</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ VISIT US ============ -->
+<main class="page" data-page="visit">
+  <header class="page-hero">
+    <div class="script-lead">The kettle is on</div>
+    <h1>Visit Us</h1>
+    <p>Off Spintex Road &middot; Shell Signboard Busstop &middot; Accra</p>
+  </header>
+  <section class="section section--paper97 visit-section">
+    <div class="visit-inner">
+      <iframe class="visit-map" src="https://www.google.com/maps?q=Shell%20Signboard%20Bus%20Stop%2C%20Spintex%20Road%2C%20Accra%2C%20Ghana&amp;output=embed" title="JL Bakery location map" loading="lazy"></iframe>
+      <div class="visit-cards">
+        <div class="info-card">
+          <h3>&#128368; Opening Hours</h3>
+          <p>Monday &ndash; Sunday<br><strong class="hours">6:00 AM &ndash; 10:00 PM</strong><br>Yes &mdash; open every single day.</p>
+        </div>
+        <div class="info-card">
+          <h3>&#128205; Finding Us</h3>
+          <p>We're right off Spintex Road at the <strong>Shell Signboard Busstop</strong> &mdash; look for the Shell station, we're just beside it. Street parking available in front of the shop.</p>
+        </div>
+        <div class="info-card info-card--actions">
+          <h3>&#128222; Reach Us</h3>
+          <a class="btn-call" href="tel:+233202619086">Call Us &mdash; (+233) 20 261 9086</a>
+          <a class="btn-wa-small" href="https://wa.me/233202619086?text=Hello%20JL%20Bakery!" target="_blank" rel="noopener">WhatsApp Us</a>
+          <a class="btn-directions" href="https://www.google.com/maps/dir/?api=1&amp;destination=Shell+Signboard+Bus+Stop+Spintex+Road+Accra" target="_blank" rel="noopener">Get Directions</a>
+        </div>
+      </div>
+      <div class="visit-gallery">
+        <div class="photo-placeholder">
+          <span class="icon">&#127978;</span>
+          <span>STOREFRONT PHOTO SOON</span>
+        </div>
+        <img src="assets/french-pastries.jpg" alt="Pastry counter">
+        <img src="assets/sausage-roll.jpg" alt="Fresh sausage rolls">
+        <div class="photo-placeholder">
+          <span class="icon">&#9749;</span>
+          <span>CAF&Eacute; PHOTO SOON</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ BLOG ============ -->
+<main class="page" data-page="blog">
+  <header class="page-hero">
+    <div class="script-lead">From the bakehouse</div>
+    <h1>Blog</h1>
+    <p>Stories, tips and news from our ovens &mdash; first posts coming soon</p>
+  </header>
+  <section class="section section--paper97 blog-section">
+    <div class="blog-grid">
+      <article class="blog-card">
+        <div class="blog-cover blog-cover--1">&#129689;</div>
+        <div class="blog-body">
+          <span class="blog-soon">COMING SOON</span>
+          <h3>The Story Behind Our &#8373;5 Promise</h3>
+          <p>Why we decided that good bread should never be a luxury &mdash; and how we keep it that way.</p>
+        </div>
+      </article>
+      <article class="blog-card">
+        <div class="blog-cover blog-cover--2">&#127749;</div>
+        <div class="blog-body">
+          <span class="blog-soon">COMING SOON</span>
+          <h3>A Morning In The Bakehouse</h3>
+          <p>What happens between 4AM and 6AM to get 345 breads ready for the day.</p>
+        </div>
+      </article>
+      <article class="blog-card">
+        <div class="blog-cover blog-cover--3">&#127874;</div>
+        <div class="blog-body">
+          <span class="blog-soon">COMING SOON</span>
+          <h3>How To Order The Perfect Custom Cake</h3>
+          <p>Sizes, flavours, lead times &mdash; everything to know before your next celebration.</p>
+        </div>
+      </article>
+    </div>
+    <p class="blog-footnote">Want news and offers in your inbox instead? Sign up in the footer below. &#128071;</p>
+  </section>
+</main>
+
+<!-- ============ CONTACT ============ -->
+<main class="page" data-page="contact">
+  <header class="page-hero">
+    <div class="script-lead">We'd love to hear from you</div>
+    <h1>Contact</h1>
+    <p>Questions, orders, feedback &mdash; we answer every day, 6AM to 10PM</p>
+  </header>
+  <section class="section section--paper97 contact-section">
+    <div class="contact-grid">
+      <div class="form-card">
+        <h2>Send Us a Message</h2>
+        <input class="field" id="ctName" placeholder="Your name" autocomplete="name">
+        <div class="field-row">
+          <input class="field" id="ctPhone" placeholder="Phone" type="tel" autocomplete="tel">
+          <input class="field" id="ctEmail" placeholder="Email (optional)" type="email" autocomplete="email">
+        </div>
+        <textarea class="field" id="ctMessage" rows="5" placeholder="Your message…"></textarea>
+        <button class="btn-gold" id="sendContact">Send via WhatsApp</button>
+        <p class="form-error" id="ctError"></p>
+      </div>
+      <div class="contact-aside">
+        <iframe class="contact-map" src="https://www.google.com/maps?q=Shell%20Signboard%20Bus%20Stop%2C%20Spintex%20Road%2C%20Accra%2C%20Ghana&amp;output=embed" title="JL Bakery location" loading="lazy"></iframe>
+        <div class="contact-details">
+          <div class="contact-detail"><span class="icon">&#128205;</span><span>Off Spintex Road, Shell Signboard Busstop, Accra, Ghana</span></div>
+          <div class="contact-detail"><span class="icon">&#128222;</span><a href="tel:+233202619086">(+233) 20 261 9086</a></div>
+          <div class="contact-detail"><span class="icon">&#128247;</span><a href="https://instagram.com/jlbakerygh" target="_blank" rel="noopener">@jlbakerygh</a></div>
+          <div class="contact-detail"><span class="icon">&#128368;</span><span>Mon &ndash; Sun &middot; 6:00 AM &ndash; 10:00 PM</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- ============ Footer ============ -->
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand">
+      <div class="footer-brand-row">
+        <div class="footer-logo-tile"><img src="assets/logo.png" alt="JL Bakery"></div>
+        <span class="footer-script">Tasty Experience</span>
+      </div>
+      <p>Bread priced for Everyone. Fresh &amp; Affordable. You'll be back for more.</p>
+      <div class="pay-badges">
+        <span class="pay-badge">VISA</span>
+        <span class="pay-badge">MASTERCARD</span>
+        <span class="pay-badge">PAYPAL</span>
+        <span class="pay-badge pay-badge--momo">MOBILE MONEY</span>
+      </div>
+    </div>
+    <div class="footer-col">
+      <h4>Find Us</h4>
+      <p>Off Spintex Road, Shell Signboard Busstop,<br>Accra, Ghana</p>
+      <a href="tel:+233202619086">(+233) 20 261 9086</a>
+      <a href="https://instagram.com/jlbakerygh" target="_blank" rel="noopener">@jlbakerygh</a>
+      <p>Mon &ndash; Sun &middot; 6:00 AM &ndash; 10:00 PM</p>
+    </div>
+    <div class="footer-col footer-news">
+      <h4>Get news &amp; offers</h4>
+      <div class="footer-news-row">
+        <input type="email" placeholder="Your email" aria-label="Email for newsletter">
+        <button>Sign up</button>
+      </div>
+      <small>Don't worry, we never spam.</small>
+    </div>
+  </div>
+  <div class="footer-bottom">
+    <span>&copy; 2026 JL Bakery &middot; Accra, Ghana</span>
+    <span>Freshly Baked Everyday &middot; Since June 2024 &middot; Cake photos: Wikimedia Commons (CC BY-SA)</span>
+  </div>
+</footer>
+
+<!-- ============ Floating WhatsApp + mobile order bar ============ -->
+<a class="fab-whatsapp" href="https://wa.me/233202619086?text=Hello%20JL%20Bakery!%20I%27d%20like%20to%20place%20an%20order." target="_blank" rel="noopener" aria-label="WhatsApp us">
+  <svg width="30" height="30" viewBox="0 0 24 24" fill="#FFFFFF" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.5 15.3L2 22l4.9-1.4A10 10 0 1 0 12 2zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-2.9.8.8-2.8-.2-.3A8.2 8.2 0 1 1 12 20.2zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1-.2.2-.6.8-.8 1-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4 0-.5.1-.7l.5-.6c.1-.2.1-.3 0-.5l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5c-.2 0-.5.1-.7.3-.2.3-.9.9-.9 2.2s.9 2.5 1.1 2.7c.1.2 1.8 2.8 4.5 3.9.6.3 1.1.4 1.5.5.6.2 1.2.2 1.6.1.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.1-1.2 0-.1-.2-.2-.4-.3z"/></svg>
+</a>
+
+<div class="mobile-order-bar">
+  <a href="#order">Order Now &middot; &#8373;5 classics</a>
+</div>
+
+<script>
+/* ============================================================
+   JL Bakery — application logic
+   Grouped by concern: data / state / routing / nav / home /
+   menu / order / cakes / catering / contact / boot
+   ============================================================ */
+(function () {
+  'use strict';
+
+  /* ---------- data ---------- */
+  const WA = 'https://wa.me/233202619086?text=';
+  const PAGES = ['home', 'menu', 'custom-cakes', 'order', 'catering', 'our-story', 'visit', 'blog', 'contact'];
+  const CATS = ['All', 'Breads', 'Pastries', 'Cookies', 'Sandwiches', 'Cakes'];
+
+  const PRODUCTS = [
+    { id: 'bread-roll',      name: 'Bread Roll',      img: 'assets/bread-roll.jpg',      cat: 'Breads',     desc: 'Soft crusty roll, baked golden through the day. Perfect with tea or stew.',          tags: ['Contains gluten'] },
+    { id: 'cookies',         name: 'Cookies',         img: 'assets/cookies.jpg',         cat: 'Cookies',    desc: 'Chewy chocolate-chip cookies, baked in small batches all day.',                     tags: ['Contains gluten', 'Contains dairy'] },
+    { id: 'croissant',       name: 'Croissant',       img: 'assets/croissant.jpg',       cat: 'Pastries',   desc: 'Flaky, buttery layers folded by hand and baked to a deep golden shine.',            tags: ['Contains gluten', 'Contains dairy'] },
+    { id: 'french-pastries', name: 'French Pastries', img: 'assets/french-pastries.jpg', cat: 'Pastries',   desc: 'Choux pastry filled with light praline cream and dusted with sugar.',               tags: ['Contains dairy', 'May contain nuts'] },
+    { id: 'jam-roll',        name: 'Jam Roll',        img: 'assets/jam-roll.jpg',        cat: 'Pastries',   desc: 'Soft sponge rolled around sweet berry jam, finished with sugar crust.',             tags: ['Contains gluten', 'Contains egg'] },
+    { id: 'ring-doughnut',   name: 'Ring Doughnut',   img: 'assets/ring-doughnut.jpg',   cat: 'Pastries',   desc: 'Light, airy and fried fresh every morning. A 6AM favourite.',                        tags: ['Contains gluten'] },
+    { id: 'sandwich',        name: 'Sandwich',        img: 'assets/sandwich.jpg',        cat: 'Sandwiches', desc: 'Fresh JL bread filled with tuna, lettuce and tomato. Made to order.',               tags: ['Contains fish'] },
+    { id: 'sausage-roll',    name: 'Sausage Roll',    img: 'assets/sausage-roll.jpg',    cat: 'Pastries',   desc: 'Seasoned sausage wrapped in soft glazed brioche dough.',                            tags: ['Contains meat'] }
+  ];
+
+  const TESTIMONIALS = [
+    { quote: "This bakery is a hidden gem! The bread is always fresh, and the pastries are to die for. The chocolate croissants are my favorite—they're perfectly flaky and delicious!", name: 'Kofi Amoah',   role: 'Regular customer' },
+    { quote: "I ordered a custom cake for my daughter's birthday, and it was absolutely stunning. Not only did it look beautiful, but it tasted amazing too. The staff was incredibly helpful.", name: 'Esther Atsu',  role: 'Mother' },
+    { quote: "The best cookies I've ever had! Each bite is like a little piece of heaven. I can't get enough of their oatmeal raisin cookies.",                                                  name: 'John Thompson', role: 'Cookie devotee' },
+    { quote: "Whether it's a special occasion or just a regular day, this bakery has something for everyone. Their commitment to quality is evident in every bite.",                             name: 'Jackie Asante', role: 'Student' }
+  ];
+
+  /* ---------- state ---------- */
+  const state = {
+    cart: readCart(),          // { productId: qty } — persisted in localStorage
+    category: 'All',           // active menu tab
+    fulfillment: 'pickup',     // 'pickup' | 'delivery'
+    tIndex: 0,                 // active testimonial
+    statsStarted: false
+  };
+
+  const $ = (sel) => document.querySelector(sel);
+  const cedi = (n) => '\u20B5' + n.toFixed(2);
+
+  function readCart() {
+    try { return JSON.parse(localStorage.getItem('jl_cart') || '{}'); }
+    catch (e) { return {}; }
+  }
+
+  function setQty(id, qty) {
+    if (qty <= 0) delete state.cart[id]; else state.cart[id] = qty;
+    localStorage.setItem('jl_cart', JSON.stringify(state.cart));
+    hideError('oError');
+    renderCartBadge();
+    renderOrderList();
+    renderOrderSummary();
+  }
+
+  function cartCount() {
+    return Object.values(state.cart).reduce((a, b) => a + (Number(b) || 0), 0);
+  }
+
+  function whatsapp(msg) {
+    window.open(WA + encodeURIComponent(msg), '_blank');
+  }
+
+  function showError(id, msg) { const el = $('#' + id); el.textContent = msg; el.classList.add('is-visible'); }
+  function hideError(id)      { const el = $('#' + id); el.textContent = ''; el.classList.remove('is-visible'); }
+
+  /* ---------- routing (#hash pages) ---------- */
+  function route() {
+    const hash = (window.location.hash || '#home').slice(1);
+    const page = PAGES.includes(hash) ? hash : 'home';
+    document.querySelectorAll('.page').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.page === page);
+    });
+    onHome = page === 'home';
+    applyChatbotVisibility();
+    closeMenu();
+    window.scrollTo(0, 0);
+    observeStats();
+  }
+
+  /* ---------- nav ---------- */
+  function openMenu()  { $('#navPanel').classList.add('is-open');  $('#navScrim').classList.add('is-open'); }
+  function closeMenu() { $('#navPanel').classList.remove('is-open'); $('#navScrim').classList.remove('is-open'); }
+
+  function initNav() {
+    $('#hamburger').addEventListener('click', openMenu);
+    $('#panelClose').addEventListener('click', closeMenu);
+    $('#navScrim').addEventListener('click', closeMenu);
+    $('#navPanel').addEventListener('click', (e) => { if (e.target.tagName === 'A') closeMenu(); });
+    window.addEventListener('scroll', () => {
+      $('#navBar').classList.toggle('is-scrolled', window.scrollY > 24);
+    }, { passive: true });
+    window.addEventListener('storage', () => {
+      state.cart = readCart();
+      renderCartBadge(); renderOrderList(); renderOrderSummary();
+    });
+  }
+
+  function renderCartBadge() {
+    const n = cartCount();
+    const badge = $('#cartBadge');
+    badge.textContent = n;
+    badge.classList.toggle('has-items', n > 0);
+  }
+
+  /* ---------- home: product carousel ---------- */
+  function productCard(p) {
+    const card = document.createElement('div');
+    card.className = 'product-card';
+    card.innerHTML =
+      '<div class="product-img"><img alt=""></div>' +
+      '<div class="product-title-row"><h3></h3><span class="product-price">\u20B55.00</span></div>' +
+      '<div class="product-stars" aria-hidden="true">\u2605\u2605\u2605\u2605\u2605</div>' +
+      '<button class="btn-add">Add to Order</button>';
+    const img = card.querySelector('img');
+    img.src = p.img; img.alt = p.name;
+    card.querySelector('h3').textContent = p.name;
+    card.querySelector('.btn-add').addEventListener('click', () => {
+      setQty(p.id, (Number(state.cart[p.id]) || 0) + 1);
+    });
+    return card;
+  }
+
+  function renderHeroProducts() {
+    const rail = $('#heroProducts');
+    PRODUCTS.forEach((p) => rail.appendChild(productCard(p)));
+  }
+
+  /* ---------- home: count-up stats ---------- */
+  function observeStats() {
+    if (state.statsStarted) return;
+    const node = $('#statsGrid');
+    if (!node || !node.closest('.page').classList.contains('is-active')) return;
+    if (!observeStats._observer) {
+      observeStats._observer = new IntersectionObserver((entries) => {
+        if (entries.some((e) => e.isIntersecting) && !state.statsStarted) {
+          state.statsStarted = true;
+          animateStats();
+          observeStats._observer.disconnect();
+        }
+      }, { threshold: 0.3 });
+    }
+    observeStats._observer.observe(node);
+  }
+
+  function animateStats() {
+    const targets = { b: 4, r: 215, br: 345, f: 56 };
+    const els = {};
+    Object.keys(targets).forEach((k) => { els[k] = document.querySelector('[data-stat="' + k + '"]'); });
+    const dur = 1600, t0 = performance.now();
+    const tick = (now) => {
+      const k = Math.min(1, (now - t0) / dur);
+      const ease = 1 - Math.pow(1 - k, 3);
+      Object.keys(targets).forEach((key) => {
+        els[key].textContent = Math.round(targets[key] * ease);
+      });
+      if (k < 1) requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  }
+
+  /* ---------- home: testimonial carousel ---------- */
+  function renderTestimonial() {
+    const t = TESTIMONIALS[state.tIndex];
+    $('#tQuote').textContent = '\u201C' + t.quote + '\u201D';
+    $('#tName').textContent = t.name;
+    $('#tRole').textContent = t.role;
+  }
+
+  function initTestimonials() {
+    renderTestimonial();
+    $('#tPrev').addEventListener('click', () => {
+      state.tIndex = (state.tIndex - 1 + TESTIMONIALS.length) % TESTIMONIALS.length;
+      renderTestimonial();
+    });
+    $('#tNext').addEventListener('click', () => {
+      state.tIndex = (state.tIndex + 1) % TESTIMONIALS.length;
+      renderTestimonial();
+    });
+    setInterval(() => {
+      state.tIndex = (state.tIndex + 1) % TESTIMONIALS.length;
+      renderTestimonial();
+    }, 7000);
+  }
+
+  /* ---------- menu: tabs + grid ---------- */
+  const MENU_ITEMS = PRODUCTS.map((p) => ({
+    ...p, price: '\u20B55.00', cta: 'Add to Order',
+    go: () => setQty(p.id, (Number(state.cart[p.id]) || 0) + 1)
+  })).concat([{
+    id: 'custom-cake', name: 'Custom Cakes', img: 'assets/cake-birthday.jpg', cat: 'Cakes',
+    price: 'On request',
+    desc: 'Birthday, wedding and corporate cakes designed just for you. Order 3 days ahead.',
+    tags: ['Made to order'], cta: 'Request a Cake',
+    go: () => { window.location.hash = 'custom-cakes'; }
+  }]);
+
+  function renderMenuTabs() {
+    const wrap = $('#menuTabs');
+    wrap.innerHTML = '';
+    CATS.forEach((c) => {
+      const btn = document.createElement('button');
+      btn.className = 'menu-tab' + (c === state.category ? ' is-active' : '');
+      btn.textContent = c;
+      btn.addEventListener('click', () => {
+        state.category = c;
+        renderMenuTabs();
+        renderMenuGrid();
+      });
+      wrap.appendChild(btn);
+    });
+  }
+
+  function renderMenuGrid() {
+    const grid = $('#menuGrid');
+    grid.innerHTML = '';
+    MENU_ITEMS
+      .filter((p) => state.category === 'All' || p.cat === state.category)
+      .forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'menu-card';
+        card.innerHTML =
+          '<div class="product-img"><img alt=""></div>' +
+          '<div class="product-title-row"><h3></h3><span class="product-price"></span></div>' +
+          '<p class="desc"></p>' +
+          '<div class="menu-tags"></div>' +
+          '<button class="btn-add"></button>';
+        const img = card.querySelector('img');
+        img.src = p.img; img.alt = p.name;
+        card.querySelector('h3').textContent = p.name;
+        card.querySelector('.product-price').textContent = p.price;
+        card.querySelector('.desc').textContent = p.desc;
+        const tagsWrap = card.querySelector('.menu-tags');
+        p.tags.forEach((tag) => {
+          const span = document.createElement('span');
+          span.className = 'menu-tag';
+          span.textContent = tag;
+          tagsWrap.appendChild(span);
+        });
+        const btn = card.querySelector('.btn-add');
+        btn.textContent = p.cta;
+        btn.addEventListener('click', p.go);
+        grid.appendChild(card);
+      });
+  }
+
+  /* ---------- order: cart, fulfillment, WhatsApp checkout ---------- */
+  function renderOrderList() {
+    const list = $('#orderList');
+    list.innerHTML = '';
+    PRODUCTS.forEach((p) => {
+      const qty = Number(state.cart[p.id]) || 0;
+      const row = document.createElement('div');
+      row.className = 'order-row';
+      row.innerHTML =
+        '<img alt="">' +
+        '<div class="order-row-info"><b></b><span>\u20B55.00</span></div>' +
+        '<div class="qty-controls">' +
+        '  <button class="btn-dec" aria-label="Less">\u2212</button>' +
+        '  <span class="qty"></span>' +
+        '  <button class="btn-inc" aria-label="More">+</button>' +
+        '</div>';
+      const img = row.querySelector('img');
+      img.src = p.img; img.alt = p.name;
+      row.querySelector('b').textContent = p.name;
+      row.querySelector('.qty').textContent = qty;
+      row.querySelector('.btn-dec').addEventListener('click', () => setQty(p.id, qty - 1));
+      row.querySelector('.btn-inc').addEventListener('click', () => setQty(p.id, qty + 1));
+      list.appendChild(row);
+    });
+  }
+
+  function chosenItems() {
+    return PRODUCTS
+      .map((p) => ({ ...p, qty: Number(state.cart[p.id]) || 0 }))
+      .filter((p) => p.qty > 0);
+  }
+
+  function renderOrderSummary() {
+    const lines = $('#orderLines');
+    lines.innerHTML = '';
+    let total = 0;
+    chosenItems().forEach((p) => {
+      total += p.qty * 5;
+      const div = document.createElement('div');
+      div.className = 'order-line';
+      div.innerHTML = '<span></span><b></b>';
+      div.querySelector('span').textContent = p.name + ' \u00D7 ' + p.qty;
+      div.querySelector('b').textContent = cedi(p.qty * 5);
+      lines.appendChild(div);
+    });
+    $('#orderTotal').textContent = cedi(total);
+  }
+
+  function setFulfillment(mode) {
+    state.fulfillment = mode;
+    const isDelivery = mode === 'delivery';
+    $('#btnPickup').classList.toggle('is-active', !isDelivery);
+    $('#btnDelivery').classList.toggle('is-active', isDelivery);
+    $('#deliveryNote').classList.toggle('is-hidden', !isDelivery);
+    $('#oAddress').classList.toggle('is-hidden', !isDelivery);
+    $('#riderNote').classList.toggle('is-hidden', !isDelivery);
+  }
+
+  function initOrder() {
+    renderOrderList();
+    renderOrderSummary();
+    $('#btnPickup').addEventListener('click', () => setFulfillment('pickup'));
+    $('#btnDelivery').addEventListener('click', () => setFulfillment('delivery'));
+    ['oName', 'oPhone', 'oAddress'].forEach((id) => {
+      $('#' + id).addEventListener('input', () => hideError('oError'));
+    });
+    $('#sendOrder').addEventListener('click', () => {
+      const chosen = chosenItems();
+      const name = $('#oName').value, phone = $('#oPhone').value;
+      const address = $('#oAddress').value, time = $('#oTime').value;
+      const isDelivery = state.fulfillment === 'delivery';
+      if (chosen.length === 0) { showError('oError', 'Add at least one item to your order.'); return; }
+      if (!name.trim() || !phone.trim()) { showError('oError', 'Please add your name and phone number.'); return; }
+      if (isDelivery && !address.trim()) { showError('oError', 'Please add your delivery address.'); return; }
+      const total = chosen.reduce((a, p) => a + p.qty * 5, 0);
+      const lines = chosen.map((p) => '\u2022 ' + p.name + ' \u00D7 ' + p.qty + ' \u2014 ' + cedi(p.qty * 5)).join('\n');
+      whatsapp('Hello JL Bakery! \uD83C\uDF5E New order:\n\n' + lines +
+        '\n\nTotal: ' + cedi(total) + '\n' +
+        'Fulfillment: ' + (isDelivery ? 'Delivery \uD83D\uDEF5' : 'Pickup at Spintex') + '\n' +
+        (isDelivery ? 'Address: ' + address + '\n' : '') +
+        (time.trim() ? 'Preferred time: ' + time + '\n' : '') +
+        'Name: ' + name + '\nPhone: ' + phone +
+        '\n\nPayment: card / PayPal / MoMo on ' + (isDelivery ? 'delivery' : 'pickup') + '.');
+    });
+  }
+
+  /* ---------- custom cakes ---------- */
+  function initCakes() {
+    // minimum order date: 3 days from now
+    $('#ckDate').min = new Date(Date.now() + 3 * 86400000).toISOString().slice(0, 10);
+    ['ckName', 'ckPhone'].forEach((id) => {
+      $('#' + id).addEventListener('input', () => hideError('ckError'));
+    });
+    $('#sendCake').addEventListener('click', () => {
+      const name = $('#ckName').value, phone = $('#ckPhone').value, date = $('#ckDate').value;
+      if (!name.trim() || !phone.trim()) { showError('ckError', 'Please add your name and phone number.'); return; }
+      if (!date) { showError('ckError', 'Please pick the date you need the cake (3+ days ahead).'); return; }
+      const notes = $('#ckNotes').value;
+      whatsapp('Hello JL Bakery! \uD83C\uDF82 Custom cake request:\n\n' +
+        'Occasion: ' + $('#ckOccasion').value + '\n' +
+        'Size: ' + $('#ckSize').value + '\n' +
+        'Flavour: ' + $('#ckFlavour').value + '\n' +
+        'Date needed: ' + date + '\n' +
+        (notes.trim() ? 'Design notes: ' + notes + '\n' : '') +
+        '\nName: ' + name + '\nPhone: ' + phone +
+        "\n\n(I'll attach a reference photo here if I have one.)");
+    });
+  }
+
+  /* ---------- catering ---------- */
+  function initCatering() {
+    ['evName', 'evPhone'].forEach((id) => {
+      $('#' + id).addEventListener('input', () => hideError('evError'));
+    });
+    $('#sendCatering').addEventListener('click', () => {
+      const name = $('#evName').value, phone = $('#evPhone').value;
+      if (!name.trim() || !phone.trim()) { showError('evError', 'Please add your name and phone number.'); return; }
+      const notes = $('#evNotes').value;
+      whatsapp('Hello JL Bakery! \uD83C\uDF89 Catering inquiry:\n\n' +
+        'Event: ' + $('#evType').value + '\n' +
+        'Guests: ' + ($('#evGuests').value || 'TBD') + '\n' +
+        'Date: ' + ($('#evDate').value || 'TBD') + '\n' +
+        (notes.trim() ? 'Details: ' + notes + '\n' : '') +
+        '\nName: ' + name + '\nPhone: ' + phone);
+    });
+  }
+
+  /* ---------- contact ---------- */
+  function initContact() {
+    ['ctName', 'ctMessage'].forEach((id) => {
+      $('#' + id).addEventListener('input', () => hideError('ctError'));
+    });
+    $('#sendContact').addEventListener('click', () => {
+      const name = $('#ctName').value, message = $('#ctMessage').value;
+      if (!name.trim() || !message.trim()) { showError('ctError', 'Please add your name and a message.'); return; }
+      const phone = $('#ctPhone').value, email = $('#ctEmail').value;
+      whatsapp('Hello JL Bakery! \uD83D\uDCAC Message from the website:\n\n' + message +
+        '\n\nName: ' + name +
+        (phone.trim() ? '\nPhone: ' + phone : '') +
+        (email.trim() ? '\nEmail: ' + email : ''));
+    });
+  }
+
+  /* ---------- chatbot embed (replaces WhatsApp button on Home only) ----------
+     The Dockly embed script injects its own floating widget into <body>.
+     We tag any node added after our own markup (see __jlOwnNodes snapshot
+     before the embed script tag) and toggle per page:
+       Home  → chatbot visible, WhatsApp button hidden
+       Other → WhatsApp button visible, chatbot hidden                    */
+  const embedNodes = new Set();
+  let onHome = true;
+
+  function tagEmbedNodes() {
+    Array.from(document.body.children).forEach((el) => {
+      if (window.__jlOwnNodes && !window.__jlOwnNodes.has(el) &&
+          !['SCRIPT', 'STYLE', 'LINK'].includes(el.tagName)) {
+        embedNodes.add(el);
+      }
+    });
+    applyChatbotVisibility();
+  }
+
+  function applyChatbotVisibility() {
+    const fab = document.querySelector('.fab-whatsapp');
+    if (fab) fab.style.display = onHome ? 'none' : '';
+    embedNodes.forEach((el) => {
+      if (onHome) el.style.removeProperty('display');
+      else el.style.setProperty('display', 'none', 'important');
+    });
+  }
+
+  function initChatbot() {
+    new MutationObserver(tagEmbedNodes).observe(document.body, { childList: true });
+    tagEmbedNodes();
+  }
+
+  /* ---------- boot ---------- */
+  function muteVideo() {
+    // Hard-enforce muted autoplay — some browsers ignore the attribute.
+    document.querySelectorAll('video').forEach((v) => {
+      v.muted = true; v.defaultMuted = true; v.volume = 0;
+      const p = v.play();
+      if (p && p.catch) p.catch(() => {});
+    });
+  }
+
+  document.addEventListener('DOMContentLoaded', () => {
+    muteVideo();
+    setTimeout(muteVideo, 500);
+    initNav();
+    renderCartBadge();
+    renderHeroProducts();
+    initTestimonials();
+    renderMenuTabs();
+    renderMenuGrid();
+    initOrder();
+    initCakes();
+    initCatering();
+    initContact();
+    initChatbot();
+    window.addEventListener('hashchange', route);
+    route();
+  });
+})();
+</script>
+<script>
+// Snapshot of the site's own top-level <body> nodes — anything the chatbot
+// embed injects after this point gets tagged for the Home-only toggle above.
+window.__jlOwnNodes = new Set(document.body.children);
+</script>
+<script src="https://dockly-bay.vercel.app/embed.js" data-token="1e8a64eabd65ff3189941bdf0976fa85900efd4691ac4dec"></script>
+</body>
+</html>
